@@ -1,0 +1,17 @@
+# Fase-base: dependências mínimas. Toda adição precisa de justificativa no PR/commit.
+fastapi==0.115.*          # API REST v1 (escolha do brief)
+uvicorn[standard]==0.32.* # servidor ASGI
+pydantic-settings==2.*    # config por env (12-factor)
+email-validator==2.*      # exigido por pydantic.EmailStr
+sqlalchemy==2.0.*         # acesso ao Postgres (queries parametrizadas)
+psycopg[binary]==3.2.*    # driver Postgres
+alembic==1.14.*           # migrations
+argon2-cffi==23.*         # hash de senha (OWASP: Argon2id)
+pyjwt==2.10.*             # JWT (cifragem de sessão)
+httpx==0.28.*             # cliente HTTP (Brapi/Yahoo) com retry
+fpdf2>=2.8                # relatórios PDF (leve, sem binário externo)
+python-multipart==0.0.*   # upload de arquivo (import CSV)
+redis==5.*                # cache e rate limit
+google-genai>=1.0           # SDK oficial Gemini (NÃO o google-generativeai antigo)
+pytest==8.*               # testes
+ruff==0.8.*               # lint + format

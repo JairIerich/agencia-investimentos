@@ -1,0 +1,56 @@
+# Ambiente de desenvolvimento local — tudo gratuito, roda na sua máquina.
+# Uso: docker compose up --build
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: agencia
+    # 55432 no host: 5432 pode estar ocupado por outro Postgres na máquina
+    ports: ["55432:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./db/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+      - ./db/03-roles.sql:/docker-entrypoint-initdb.d/03-roles.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d agencia"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+
+  api:
+    build: .
+    environment: &appenv
+      # API conecta como app_api (NOSUPERUSER): sem isso, RLS é ignorada.
+      DATABASE_URL: postgresql+psycopg://app_api:app_api@db:5432/agencia
+      REDIS_URL: redis://redis:6379/0
+      JWT_SECRET: dev-secret-troque-em-producao
+      IA_PROVIDER: ${IA_PROVIDER:-gemini}
+      IA_API_KEY: ${IA_API_KEY:-${GEMINI_API_KEY:-}}
+      IA_MODEL: ${IA_MODEL:-gemini-2.0-flash}
+      IA_BASE_URL: ${IA_BASE_URL:-}
+      ADMIN_DATABASE_URL: postgresql+psycopg://app_admin:app_admin@db:5432/agencia
+      BRAPI_TOKEN: ${BRAPI_TOKEN:-}
+    ports: ["8000:8000"]
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_started }
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+  worker:
+    build: .
+    environment: *appenv
+    depends_on:
+      db: { condition: service_healthy }
+    command: python -m app.worker
+    healthcheck:
+      disable: true  # worker não serve HTTP; healthcheck da API não se aplica
+
+volumes:
+  pgdata:

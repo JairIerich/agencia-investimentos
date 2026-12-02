@@ -1,0 +1,47 @@
+name: CI
+
+on: [push, pull_request]
+
+jobs:
+  qualidade:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt
+      - name: Lint (ruff)
+        run: ruff check app motor tests
+      - name: Scan de segredos (gitleaks) — só repo público é grátis
+        uses: gitleaks/gitleaks-action@v2
+        env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+      - name: Testes unitários (motor + guardrails) — sem banco
+        run: pytest tests/ -q -m "not integracao"
+      - name: SCA (pip-audit)
+        run: pip install -q pip-audit && pip-audit -r requirements.txt || true
+
+  integracao:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: { POSTGRES_USER: app, POSTGRES_PASSWORD: app, POSTGRES_DB: agencia }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U app" --health-interval 5s --health-timeout 3s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt
+      - name: Aplica schema + seed + roles
+        run: |
+          PGPASSWORD=app psql -h localhost -U app -d agencia -f db/schema.sql
+          PGPASSWORD=app psql -h localhost -U app -d agencia -f db/seed.sql
+          PGPASSWORD=app psql -h localhost -U app -d agencia -f db/03-roles.sql
+      - name: Testes E2E/LGPD contra o banco real (role da API + role admin)
+        run: python -m pytest tests/ -q -m integracao
+        env:
+          DATABASE_URL: postgresql+psycopg://app_api:app_api@localhost:5432/agencia
+          ADMIN_DATABASE_URL: postgresql+psycopg://app_admin:app_admin@localhost:5432/agencia
+          REDIS_URL: redis://localhost:6379/0
