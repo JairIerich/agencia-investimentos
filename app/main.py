@@ -273,7 +273,7 @@ def criar_app() -> FastAPI:
             resp.headers["Content-Security-Policy"] = (
                 "default-src 'self'; img-src 'self' data:; "
                 "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
-                "script-src 'self' https://cdn.jsdelivr.net; "
+                "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
                 "connect-src 'self' https://cdn.jsdelivr.net"
             )
         else:
