@@ -264,10 +264,24 @@ def criar_app() -> FastAPI:
         for k, v in {
             "X-Content-Type-Options": "nosniff",
             "X-Frame-Options": "DENY",
-            "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'",
             "Referrer-Policy": "strict-origin-when-cross-origin",
         }.items():
             resp.headers.setdefault(k, v)
+        # /docs e /redoc usam Swagger/ReDoc do CDN — precisa liberar script/connect-src
+        # só nessas rotas; o resto da API continua com CSP restrita.
+        if request.url.path in ("/docs", "/redoc"):
+            resp.headers["Content-Security-Policy"] = (
+                "default-src 'self'; img-src 'self' data:; "
+                "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
+                "script-src 'self' https://cdn.jsdelivr.net; "
+                "connect-src 'self' https://cdn.jsdelivr.net"
+            )
+        else:
+            resp.headers.setdefault(
+                "Content-Security-Policy",
+                "default-src 'self'; img-src 'self' data:; "
+                "style-src 'self' 'unsafe-inline'",
+            )
         return resp
 
     # Rate limit por IP (janela de 1 min; Redis; degrada sem Redis)
