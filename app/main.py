@@ -1,7 +1,9 @@
 """API REST /v1 — FastAPI. Erros padronizados; auth JWT; RLS por usuário."""
 import uuid
 from datetime import UTC, datetime
+from decimal import Decimal
 
+import redis as redis_lib
 from fastapi import APIRouter, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -10,8 +12,10 @@ from sqlalchemy import text
 
 from . import seguranca
 from .config import config
+from .cotacoes import obter_cotacao
 from .db import sessao_usuario
 from .seguranca import DepUsuario
+from motor.calculos import juros_compostos, rentabilidade_real_pct
 
 api_v1 = APIRouter(prefix="/v1")
 
@@ -135,11 +139,6 @@ def excluir_carteira(carteira_id: str, usuario=DepUsuario):
 
 
 # ---- simuladores (motor financeiro) -----------------------------------------
-from decimal import Decimal
-
-from motor.calculos import juros_compostos, rentabilidade_real_pct
-
-
 class SimulacaoIn(BaseModel):
     saldo_inicial: Decimal = Field(ge=0, max_digits=18, decimal_places=2)
     aporte_mensal: Decimal = Field(ge=0, max_digits=18, decimal_places=2)
@@ -161,11 +160,6 @@ def simular(dados: SimulacaoIn, usuario=DepUsuario):
 
 
 # ---- cotações ----------------------------------------------------------------
-import redis as redis_lib
-
-from .cotacoes import obter_cotacao
-
-
 def _redis():
     try:
         return redis_lib.Redis.from_url(config().redis_url, socket_connect_timeout=2)

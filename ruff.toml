@@ -2,9 +2,9 @@
 # BLE001/S110: except Exception e try/pass são deliberados em caminhos
 #   best-effort (cache de cotações, Redis "degrada sem Redis").
 # B008: Depends() do FastAPI exige chamada em default.
-# DTZ003/RUF059/TRY201/RUF100: estilo; revisar sob demanda.
+# DTZ003/TRY201/RUF100: estilo; revisar sob demanda.
 [lint]
 ignore = [
     "BLE001", "S110", "B008",
-    "DTZ003", "RUF059", "TRY201", "RUF100",
+    "DTZ003", "TRY201", "RUF100",
 ]

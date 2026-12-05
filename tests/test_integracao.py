@@ -94,7 +94,7 @@ def test_lgpd_export_contem_dados_e_auditoria():
 
 
 def test_lgpd_exclusao_anonimiza():
-    token, email = _cadastro("E2E5")
+    token, _email = _cadastro("E2E5")
     r = cliente.delete("/v1/conta", headers={"Authorization": f"Bearer {token}"})
     assert r.status_code == 202
     # e-mail real sumiu: anonimizado para domínio invalid
