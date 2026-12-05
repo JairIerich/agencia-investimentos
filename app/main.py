@@ -1,8 +1,8 @@
 """API REST /v1 — FastAPI. Erros padronizados; auth JWT; RLS por usuário."""
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
-from fastapi import APIRouter, Depends, FastAPI, HTTPException
+from fastapi import APIRouter, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, EmailStr, Field
@@ -27,7 +27,7 @@ class ErroPadrao(BaseModel):
 def health():
     with sessao_usuario() as s:
         s.execute(text("SELECT 1"))
-    return {"status": "ok", "agora": datetime.now(timezone.utc).isoformat()}
+    return {"status": "ok", "agora": datetime.now(UTC).isoformat()}
 
 
 # ---- auth -----------------------------------------------------------------
@@ -135,9 +135,9 @@ def excluir_carteira(carteira_id: str, usuario=DepUsuario):
 
 
 # ---- simuladores (motor financeiro) -----------------------------------------
-from decimal import Decimal  # noqa: E402
+from decimal import Decimal
 
-from motor.calculos import juros_compostos, rentabilidade_real_pct  # noqa: E402
+from motor.calculos import juros_compostos, rentabilidade_real_pct
 
 
 class SimulacaoIn(BaseModel):
@@ -161,9 +161,9 @@ def simular(dados: SimulacaoIn, usuario=DepUsuario):
 
 
 # ---- cotações ----------------------------------------------------------------
-import redis as redis_lib  # noqa: E402
+import redis as redis_lib
 
-from .cotacoes import obter_cotacao  # noqa: E402
+from .cotacoes import obter_cotacao
 
 
 def _redis():
@@ -199,8 +199,8 @@ class ChatIn(BaseModel):
 
 @api_v1.post("/ia/chat")
 def chat(dados: ChatIn, usuario=DepUsuario):
-    from .servico_ia import responder_pergunta
     from .ia_guardrails import AVISO_OBRIGATORIO, anonimizar
+    from .servico_ia import responder_pergunta
 
     contexto = None
     if dados.carteira_id:

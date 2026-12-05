@@ -5,7 +5,6 @@ Listar modelos disponíveis com a chave (IDs mudam com frequência):
     IA_PROVIDER=gemini python -m app.servico_ia
     IA_PROVIDER=openrouter IA_API_KEY=sk-or... python -m app.servico_ia
 """
-from .config import config
 from .ia_guardrails import PROMPT_SISTEMA, anonimizar, revisar_saida
 from .ia_provedores import chamar_ia, listar_modelos
 

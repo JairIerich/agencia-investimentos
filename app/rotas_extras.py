@@ -12,13 +12,13 @@ import uuid
 from datetime import datetime
 
 import fpdf
-from fastapi import APIRouter, Depends, File, HTTPException, Request, UploadFile
+from fastapi import APIRouter, File, HTTPException, Request, UploadFile
 from pydantic import BaseModel, Field
 from sqlalchemy import text
 
+from .config import config
 from .db import sessao_admin, sessao_usuario
 from .seguranca import DepUsuario
-from .config import config
 
 rotas = APIRouter(prefix="/v1")
 

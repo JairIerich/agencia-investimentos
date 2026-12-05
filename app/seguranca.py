@@ -1,6 +1,6 @@
 """Primitivas de autenticação: Argon2id + JWT curto + refresh rotativo."""
 import hashlib
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 import jwt
@@ -36,7 +36,7 @@ def token_sha256(token: str) -> str:
 
 
 def criar_access_token(usuario_id: str, papel: str) -> str:
-    agora = datetime.now(timezone.utc)
+    agora = datetime.now(UTC)
     payload = {"sub": usuario_id, "papel": papel, "iat": agora,
                "exp": agora + timedelta(hours=config().jwt_horas)}
     return jwt.encode(payload, config().jwt_secret, algorithm="HS256")
@@ -51,7 +51,7 @@ def decodificar_access_token(token: str) -> dict:
 
 def emitir_refresh(usuario_id: str) -> str:
     token = f"{uuid4()}.{uuid4()}"  # entropia suficiente; hash vai ao banco
-    expira = datetime.now(timezone.utc) + timedelta(days=config().refresh_dias)
+    expira = datetime.now(UTC) + timedelta(days=config().refresh_dias)
     with sessao_usuario() as s:
         s.execute(text("""INSERT INTO refresh_tokens
             (usuario_id, token_hash, expira_em) VALUES (:u, :h, :e)"""),

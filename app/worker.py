@@ -7,6 +7,7 @@ from sqlalchemy import text
 
 from .db import engine_admin as engine
 
+
 def _atualizar_cotacoes(payload: dict) -> None:
     """Job: busca cotação e grava no histórico. payload = {"ticker": "PETR4"}"""
     from .cotacoes import gravar_cotacao, obter_cotacao

@@ -2,7 +2,7 @@
 fonte+data SEMPRE na resposta (requisito da Sprint 1). Sem chave paga."""
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from decimal import Decimal
 
 import httpx
@@ -44,7 +44,7 @@ def _de_brapi(ticker: str) -> dict | None:
         d = resultado[0]
         return {"ticker": ticker.upper(), "preco": str(Decimal(str(d["regularMarketPrice"]))),
                 "moeda": "BRL", "fonte": "brapi",
-                "coletado_em": datetime.now(timezone.utc).isoformat()}
+                "coletado_em": datetime.now(UTC).isoformat()}
     except (httpx.HTTPError, KeyError, ValueError):
         return None
 
@@ -67,7 +67,7 @@ def _de_yahoo(ticker: str) -> dict | None:
         moeda = "BRL" if meta.get("currency") == "BRL" else (meta.get("currency") or "USD")
         return {"ticker": ticker.upper(), "preco": str(Decimal(str(preco))),
                 "moeda": moeda, "fonte": "yahoo",
-                "coletado_em": datetime.now(timezone.utc).isoformat()}
+                "coletado_em": datetime.now(UTC).isoformat()}
     except (httpx.HTTPError, KeyError, IndexError, ValueError):
         return None
 

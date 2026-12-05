@@ -1,15 +1,13 @@
 """Testes de integração E2E + LGPD (marcados `integracao`; rodam contra o
 Postgres do docker-compose ou do CI). Requer DATABASE_URL de teste."""
-import os
 import uuid
 
 import pytest
 
 # URLs padrão vêm de tests/conftest.py (roda antes da importação do app)
+from fastapi.testclient import TestClient
 
-from fastapi.testclient import TestClient  # noqa: E402
-
-from app.main import app  # noqa: E402
+from app.main import app
 
 pytestmark = pytest.mark.integracao
 cliente = TestClient(app)
